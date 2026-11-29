@@ -19,7 +19,7 @@ dependencies = [
     "numpy>=2.5.5",
     "pypdf>=7.1.1",
     # RAG: embedding model runtime + tokenizer
-    "ai-edge-litert>=2.3.0",
+    "ai-edge-litert>=2.4.0",
     "sentencepiece>=0.2.3",
     # Phase 4 tools: free, key-less web search via DuckDuckGo
     "ddgs>=9.16.1",
