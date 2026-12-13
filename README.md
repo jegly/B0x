@@ -226,25 +226,26 @@ sudo snap connect box-linux:removable-media   # files on external drives
 
 ### Debian package (.deb)
 
-Download the latest `.deb` (currently `box_0.4.3_amd64.deb`) from the
+Download the latest `.deb` (currently `box_0.4.4_amd64.deb`) from the
 [Releases](https://github.com/jegly/B0x/releases) page:
 
 ```bash
-sudo apt install ./box_0.4.3_amd64.deb
+sudo apt install ./box_0.4.4_amd64.deb
 ```
 
 <!-- release-checksums:start -->
 | File | SHA-256 |
 |---|---|
-| `box_0.4.3_amd64.deb` | *sha256:1049b1c42491ba58d5bfb11a0728cc6eb7b619b1e1903cc4f08041cff703cd9e* |
+| `box_0.4.4_amd64.deb` | *sha256:e8390933abba66316b8360a76207849417a7d9e82b049b812ee495c0e1981a10* |
+| `box-linux_0.4.4_amd64.snap` | *sha256:09d970905f48cac66870e08ca20989e0667ab3c8e79754794a97a2717c5d7335* |
 
 Verify a download:
 
 ```bash
-sha256sum box_0.4.3_amd64.deb
+sha256sum box_0.4.4_amd64.deb box-linux_0.4.4_amd64.snap
 ```
 
-The [build attestation](https://github.com/jegly/B0x/attestations) shows it was built by this repository's release workflow (with the GitHub CLI: `gh attestation verify box_0.4.3_amd64.deb --repo jegly/B0x`).
+The [build attestation](https://github.com/jegly/B0x/attestations) shows they were built by this repository's release workflow (with the GitHub CLI: `gh attestation verify <file> --repo jegly/B0x`).
 <!-- release-checksums:end -->
 
 The package pulls its system dependencies automatically. Launch **Box** from

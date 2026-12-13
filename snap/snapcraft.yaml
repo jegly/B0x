@@ -1,7 +1,7 @@
 name: box-linux
 title: Box
 base: core26
-version: '0.4.3'
+version: '0.4.4'
 summary: Private, on-device AI workbench — chat, coding agent, image studio
 description: |
   **Box** is a private AI workbench for the Linux desktop. Chat with text,
@@ -122,9 +122,9 @@ parts:
     # released snap. CI repoints this at the .deb it just built
     # (.github/ci/snap-use-local-deb.py); each release re-pins it
     # (.github/ci/snap-pin-release.py).
-    source: https://github.com/jegly/B0x/releases/download/v0.4.3/box_0.4.3_amd64.deb
+    source: https://github.com/jegly/B0x/releases/download/v0.4.4/box_0.4.4_amd64.deb
     source-type: deb
-    source-checksum: sha256/1049b1c42491ba58d5bfb11a0728cc6eb7b619b1e1903cc4f08041cff703cd9e
+    source-checksum: sha256/e8390933abba66316b8360a76207849417a7d9e82b049b812ee495c0e1981a10
     # The deb's Depends, staged from the 26.04 archive, plus what a strict
     # snap needs that a host install gets for free (icons, schemas, ALSA→pulse,
     # dconf, pixbuf loaders).
