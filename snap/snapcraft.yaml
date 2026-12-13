@@ -1,7 +1,7 @@
 name: box-linux
 title: Box
 base: core26
-version: '0.4.0'
+version: '0.4.3'
 summary: Private, on-device AI workbench — chat, coding agent, image studio
 description: |
   **Box** is a private AI workbench for the Linux desktop. Chat with text,
@@ -78,8 +78,8 @@ platforms:
 # snap/local/box-launch instead.
 
 # The runtime resolves engines, models, fonts and icons from fixed paths
-# (/opt/box/..., /usr/share/box/...). Map those into the snap so the compiled
-# app works unmodified.
+# (/opt/box/..., /usr/share/box/...). Map those into the snap so the app
+# works unmodified.
 layout:
   /opt/box:
     bind: $SNAP/opt/box
@@ -118,9 +118,13 @@ apps:
 parts:
   box:
     plugin: dump
-    source: https://github.com/jegly/B0x/releases/download/v0.4.0/box_0.4.0_amd64.deb
+    # The published release .deb, so a local `snapcraft pack` reproduces the
+    # released snap. CI repoints this at the .deb it just built
+    # (.github/ci/snap-use-local-deb.py); each release re-pins it
+    # (.github/ci/snap-pin-release.py).
+    source: https://github.com/jegly/B0x/releases/download/v0.4.3/box_0.4.3_amd64.deb
     source-type: deb
-    source-checksum: sha256/2d92e8f5fe03aaf21ddf7a9ea734628514232f5b1c42b587b60190f96051f13d
+    source-checksum: sha256/1049b1c42491ba58d5bfb11a0728cc6eb7b619b1e1903cc4f08041cff703cd9e
     # The deb's Depends, staged from the 26.04 archive, plus what a strict
     # snap needs that a host install gets for free (icons, schemas, ALSA→pulse,
     # dconf, pixbuf loaders).
@@ -148,20 +152,8 @@ parts:
     stage:
       - -usr/bin/box   # the deb's launcher runs the host python3; replaced by box-launch
 
-  # RAG / notebooks / persistent memory import turbovec, but the v0.4.0 deb was
-  # built without it (since fixed in build_deb.sh — drop this part once the
-  # source deb includes it). Wheels are zips: unpack it straight into the deb's
-  # site-packages (its only dependency, numpy, is already there).
-  turbovec:
-    plugin: dump
-    source: https://files.pythonhosted.org/packages/e5/6d/c1acf31a1ef381b588de86ebebb32c3ca7d310cbb84279ac1f65c3a3e854/turbovec-1.0.0-cp39-abi3-manylinux_2_28_x86_64.whl
-    source-type: zip
-    source-checksum: sha256/c810f50b967c2163b78d1e27d29e153ab5e8820de23921ad959227acca8bb06a
-    organize:
-      '*': opt/box/site-packages/
-
   runtime:
-    after: [box, turbovec]
+    after: [box]
     plugin: dump
     source: snap/local
     organize:

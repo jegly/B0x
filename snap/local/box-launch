@@ -3,8 +3,8 @@
 #
 # core26 has no gnome extension yet, so this does the runtime wiring it would
 # normally provide (libs, typelibs, schemas, GStreamer, audio, Wayland), then
-# runs the staged python3 against the deb's compiled box_chat under /opt/box
-# via box_snap_main.py.
+# runs the staged python3 against the deb's box_chat source and vendored deps
+# under /opt/box via box_snap_main.py.
 
 TRIPLET=x86_64-linux-gnu
 LIBDIR="$SNAP/usr/lib/$TRIPLET"

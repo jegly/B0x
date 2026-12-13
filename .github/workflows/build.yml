@@ -1,6 +1,7 @@
 # Builds the .deb (scripts/build_deb.sh: box_chat, vendored pip deps, bundled
-# engines) on every push to main and every PR, including Dependabot's. The
-# script's own schema gate runs on the packaged box_chat.
+# engines) and the snap (from that .deb) on every push to main and every PR,
+# including Dependabot's. The script's own schema gate runs on the packaged
+# box_chat.
 # Nothing is published from here; see release.yml.
 #
 # Built inside the latest Ubuntu (ubuntu:latest): the .deb pins the build
@@ -80,3 +81,61 @@ jobs:
             build/requirements-frozen.txt
           if-no-files-found: error
           retention-days: 14
+
+  # Packs the snap from the .deb above, so it's the snap of this commit (not
+  # the last release, which snapcraft.yaml pins for local builds).
+  snap:
+    name: Package snap
+    needs: build
+    # Packed inside a clean Ubuntu 26.04 LXD container (snapcraft's managed
+    # mode), like a fresh 26.04 machine; core26's python3 must be the minor
+    # version the .deb's vendored wheels were built for. A VM runner is needed
+    # for snapd/LXD (not a container).
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: deb
+          path: build/
+
+      - name: Point the snap at this build's .deb
+        run: python3 .github/ci/snap-use-local-deb.py
+
+      - name: Set up LXD
+        run: |
+          sudo snap install lxd 2>/dev/null || sudo snap refresh lxd
+          sudo lxd waitready
+          sudo lxd init --auto
+          sudo usermod -a -G lxd "$USER"
+          # Docker on the runner sets the FORWARD policy to DROP, which cuts
+          # LXD containers off from the network (apt, snap store).
+          sudo iptables -P FORWARD ACCEPT
+          sudo ip6tables -P FORWARD ACCEPT || true
+
+      - name: Install snapcraft
+        run: sudo snap install snapcraft --classic --channel=9.x/stable
+
+      # sg: this step's shell predates the lxd group membership above.
+      - name: Pack snap
+        run: sg lxd -c 'snapcraft pack --use-lxd --verbosity=brief --output build/'
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: snap
+          path: build/*.snap
+          if-no-files-found: error
+          retention-days: 14
+
+      # On failure, keep snapcraft's full log (the step output only shows the
+      # last error line).
+      - name: Upload snapcraft logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: snapcraft-logs
+          path: ~/.local/state/snapcraft/log/
+          if-no-files-found: ignore
+          retention-days: 7
